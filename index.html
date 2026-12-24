@@ -90,14 +90,19 @@ h2{font-size:25px;letter-spacing:1px;margin:5px 0 9px}
 @media(min-width:700px) and (min-height:720px){main{gap:16px}.machine{width:min(46vh,410px)}}
 @media(max-height:690px){main{gap:7px;padding-top:10px;padding-bottom:8px}h1{font-size:36px;margin:0 auto 8px}#draw{font-size:18px;padding:10px 22px;min-height:47px}.machine{width:min(86vw,calc((100svh - 244px)*.8))}.prize .art{width:36vh}.face{padding:14px}.note{padding:24px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important}}
+
+#music{margin:0 8px 0 auto;display:flex;align-items:center;justify-content:center;gap:4px;background:#fff9e8;border:1.5px solid #f2b665;box-shadow:0 3px #f6bc6b66;border-radius:50px;color:#994826;padding:7px 10px;font-size:13px;min-height:38px}
+#music.playing{background:#ffe2a1;color:#ad3922}#music.playing svg{animation:wave .6s ease-in-out alternate infinite}
+@keyframes wave{to{transform:rotate(15deg) scale(1.07)}}
+@media(max-width:365px){.brand{font-size:12px;gap:2px}.book{padding:7px 8px;font-size:12px}#music{padding:6px 7px;margin-right:5px}.brand svg{width:20px}}
 </style>
 </head>
 <body>
 <div class="sky"></div>
 <main>
 <nav><div class="brand"><svg viewBox="0 0 30 30" fill="none" stroke="#d17725" stroke-width="3.4" stroke-linecap="round"><path d="M3 4c3 10 21 10 24 0"/><circle cx="15" cy="19" r="8" fill="#ffce54"/></svg>金牛座限定</div>
-<button class="book" id="book"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="3" fill="#ffcf63"/><path d="M8 3v18m3-12h6m-6 4h4"/></svg>图鉴 <span id="count">0 / 6</span></button></nav>
-<header><h1>放<i>假</i>扭蛋机</h1><p><span id="who"></span>学姐，今天抽到的都不用背！</p></header>
+<button id="music" title="莫扎特《小星星变奏曲》主题旋律" aria-pressed="false"><svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18"><path d="M9 4l12-2v14a4 3 0 1 1-2-2.6V7L11 8.4V18a4 3 0 1 1-2-2.6Z"/></svg><span id="soundText">音乐</span></button><button class="book" id="book"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="3" fill="#ffcf63"/><path d="M8 3v18m3-12h6m-6 4h4"/></svg>图鉴 <span id="count">0 / 6</span></button></nav>
+<header><h1>放<i>假</i>扭蛋机</h1><p><span id="who"></span>，今天抽到的都不用背！</p></header>
 <div class="machine" id="machine">
 <div id="toy"><div class="dial"></div></div>
 <i class="spark s1"></i><i class="spark s2"></i><i class="spark s3"></i>
@@ -115,23 +120,23 @@ const data=[
 ['被窝保送生','睡到自然醒','闹钟申请加入你的假期。\n小金牛看了眼简历：会早起？淘汰。'],
 ['草莓拯救队','蛋糕优先权','本来想把第一口草莓留给你。\n小牛说它尝了一下，确实值得留。'],
 ['兜风特派员','随便逛逛','导航已为你避开所有自习室。\n前方路口，往烤红薯香的方向拐。'],
-['追剧研究员','爆米花自由','请分析男女主的感情变化。（20 分）\n学姐：他俩自己都没弄明白，问我？'],
+['追剧研究员','爆米花自由','请分析男女主的感情变化。（20 分）\n紫薯：他俩自己都没弄明白，问我？'],
 ['金牛小富婆','今日进账','刚刚查了一下你的账户，\n到账 24 小时，整笔都可以花在自己身上。'],
 ['头号牛人','隐藏款 · 全票通过','小牛本来想夸你牛，想了半天，\n怕你以为它在夸自己。']
 ];
-let who='子舒';try{let n=new TextDecoder().decode(Uint8Array.from(atob(location.hash.slice(1)),c=>c.charCodeAt(0)));if(/^[\u4e00-\u9fff]{2,4}$/.test(n))who=n}catch{}
+let who='紫薯';try{let n=new TextDecoder().decode(Uint8Array.from(atob(location.hash.slice(1)),c=>c.charCodeAt(0)));if(/^[\u4e00-\u9fff]{2,4}$/.test(n))who=n}catch{}
 $('who').textContent=who;
 let owned=[],busy=false,quips=0, last=-1;
-const key='dayoff-1-'+who;
+const key='dayoff-2-'+who;
 try{let a=JSON.parse(localStorage.getItem(key));if(Array.isArray(a))owned=[...new Set(a.filter(x=>Number.isInteger(x)&&x>=0&&x<6))]}catch{}
 const m=$('modal'), reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
 function update(){
  $('count').textContent=owned.length+' / 6';
  $('draw').textContent=owned.length?'再扭一颗':'扭一颗';
- $('hint').innerHTML=owned.length<3?'集齐 3 款，拆开学弟的信':owned.length<6?'<u>学弟的信</u>　·　还差 '+(6-owned.length)+' 款解锁合照':'✦　<u>查看放假合照和学弟的信</u>　✦';
+ $('hint').innerHTML=owned.length<3?'集齐 3 款，拆开一封信':owned.length<6?'<u>那封信</u>　·　还差 '+(6-owned.length)+' 款解锁合照':'✦　<u>查看放假合照和那封信</u>　✦';
 }
 update();
-const messages=['哞！我替你去早八。','我撤回了上一条。','我是金牛，暂时没金。','别戳了，快给我抛光了。','好吧，再戳一下。','咦，学姐真的好听劝。'];
+const messages=['哞！我替你去早八。','我撤回了上一条。','我是金牛，暂时没金。','别戳了，快给我抛光了。','好吧，再戳一下。','紫薯，说一下就真只戳一下？'];
 let timer;
 function moo(){if(busy)return;clearTimeout(timer);$('bubble').textContent=messages[quips++%messages.length];timer=setTimeout(()=>$('bubble').textContent='戳戳我',3600)}
 $('cow').onclick=$('bubble').onclick=moo;
@@ -149,7 +154,7 @@ function rain(){
 function row(a,t,b,u){return '<div class="row"><button class="soft" data-act="'+a+'">'+t+'</button><button class="primary" data-act="'+b+'">'+u+'</button></div>'}
 function prize(i,fresh){
  const d=data[i],letter=fresh&&owned.length===3,all=fresh&&owned.length===6;
- pane('prize',art(i)+'<div class="tag">NO. 0'+(i+1)+'　/　'+d[1]+'</div><h2>'+d[0]+'</h2><p class="desc">'+d[2]+'</p>'+row('book','图鉴 '+owned.length+'/6',letter?'letter':all?'poster':'draw',letter?'拆学弟的信':all?'领取合照':'再扭一颗'));
+ pane('prize',art(i)+'<div class="tag">NO. 0'+(i+1)+'　/　'+d[1]+'</div><h2>'+d[0]+'</h2><p class="desc">'+d[2]+'</p>'+row('book','图鉴 '+owned.length+'/6',letter?'letter':all?'poster':'draw',letter?'拆开看看':all?'领取合照':'再扭一颗'));
  if(fresh)rain()
 }
 function draw(){
@@ -167,29 +172,60 @@ function draw(){
 }
 function book(){
  if(busy)return;
- pane('', '<div class="tag">TAURUS　✦　0'+owned.length+' / 06</div><h2>'+who+'的放假图鉴</h2><div class="grid">'+data.map((d,i)=>owned.includes(i)?'<button data-act="'+i+'">'+art(i)+d[0]+'</button>':'<button disabled><div class="art lock">?</div>'+(i===5?'隐藏款':'未抽到')+'</button>').join('')+'</div><p class="small">'+(owned.length===6?'六款集齐！点卡片可以重看。':'前六抽不重复，集齐六款领取合照。')+'</p>'+(owned.length<3?row('close','返回','draw','继续扭蛋'):row('letter','学弟的信',owned.length===6?'poster':'draw',owned.length===6?'领取合照':'继续扭蛋')))
+ pane('', '<div class="tag">TAURUS　✦　0'+owned.length+' / 06</div><h2>'+who+'的放假图鉴</h2><div class="grid">'+data.map((d,i)=>owned.includes(i)?'<button data-act="'+i+'">'+art(i)+d[0]+'</button>':'<button disabled><div class="art lock">?</div>'+(i===5?'隐藏款':'未抽到')+'</button>').join('')+'</div><p class="small">'+(owned.length===6?'六款集齐！点卡片可以重看。':'前六抽不重复，集齐六款领取合照。')+'</p>'+(owned.length<3?row('close','返回','draw','继续扭蛋'):row('letter','那封信',owned.length===6?'poster':'draw',owned.length===6?'领取合照':'继续扭蛋')))
 }
 function letter(){
  if(owned.length<3||busy)return;
- pane('note',art(2)+'<strong>'+who+'学姐：</strong><p>本来想问你考得怎么样。想了想，这句最近应该挺多人问了，我换一个。</p><p>你有没有哪天背着背着书，突然特别想出去吃点什么，心想「等我考完了就去」？</p><p>现在就是那个「等我考完了」。</p><p>能再走一遍这条路，我打心底里佩服你。辛苦啦，学姐。祝你这几天睡得香，出门有太阳，想吃的那家店刚好不用排队。</p><div class="signed">—— 一个负责瞎鼓捣的学弟</div>'+row('book','回图鉴',owned.length===6?'poster':'draw',owned.length===6?'看合照':'接着扭'))
+ pane('note',art(2)+'<strong>紫薯，见字如面。</strong><p>本来想问你考得怎么样。想了想，这句最近应该挺多人问了，我换一个。</p><p>你有没有哪天背着背着书，突然特别想出去吃点什么，心想「等我考完了就去」？</p><p>现在就是那个「等我考完了」。</p><p>这一路辛苦啦。希望你这几天睡得香，出门有太阳，想吃的那家店刚好不用排队。</p><div class="signed">愿紫薯每天都舒舒服服。</div>'+row('book','回图鉴',owned.length===6?'poster':'draw',owned.length===6?'看合照':'接着扭'))
 }
 function poster(){
  if(owned.length!==6)return;
- pane('','<img id="poster" alt="六张放假纪念照"><p class="small">长按图片保存，或直接截图留念</p>'+row('book','回图鉴','letter','读学弟的信'));
+ pane('','<img id="poster" alt="六张放假纪念照"><p class="small">长按图片保存，或直接截图留念</p>'+row('book','回图鉴','letter','读那封信'));
  const sheet=new Image();sheet.onload=()=>{
- const c=document.createElement('canvas');c.width=1080;c.height=1510;const g=c.getContext('2d');
- g.fillStyle='#fff1d2';g.fillRect(0,0,1080,1510);
+ const c=document.createElement('canvas');c.width=1080;c.height=1900;const g=c.getContext('2d');
+ g.fillStyle='#fff1d2';g.fillRect(0,0,1080,1900);
  function txt(s,y,size,color){g.fillStyle=color;g.textAlign='center';g.font='900 '+size+'px "PingFang SC","Microsoft YaHei",sans-serif';g.fillText(s,540,y)}
  txt('TAURUS   /   06 • 06',75,32,'#b56d34');txt(who+'的放假相册',174,78,'#ea4934');
  for(let i=0;i<6;i++){
- const x=46+i%2*502,y=224+Math.floor(i/2)*386;g.fillStyle='#fffdf6';g.fillRect(x,y,486,365);
- g.drawImage(sheet,i%3*512+1,Math.floor(i/3)*512+1,510,510,x+85,y+10,316,316);
- g.fillStyle='#6a3928';g.font='bold 26px sans-serif';g.fillText('0'+(i+1)+'   '+data[i][0],x+243,y+351)}
- txt('今天的快乐，无需等成绩公布。',1450,38,'#98432c');
+ const x=46+i%2*502,y=224+Math.floor(i/2)*521;g.fillStyle='#fffdf6';g.fillRect(x,y,486,503);
+ g.drawImage(sheet,i%3*512+1,Math.floor(i/3)*512+1,510,510,x+15,y+10,456,456);
+ g.fillStyle='#6a3928';g.font='bold 26px sans-serif';g.fillText('0'+(i+1)+'   '+data[i][0],x+243,y+494)}
+ txt('紫薯今日宜：舒舒服服。',1842,38,'#98432c');
  if($('poster'))$('poster').src=c.toDataURL('image/jpeg',.93);
  };sheet.src=getComputedStyle(document.querySelector(".face")).getPropertyValue("--sheet").trim().slice(5,-2)
 }
 $('draw').onclick=$('knob').onclick=draw;$('book').onclick=book;
 $('hint').onclick=()=>owned.length>=3&&owned.length<6?letter():book();
 m.onclick=e=>{if(e.target===m){m.close();return}const a=e.target.closest('[data-act]')?.dataset.act;if(!a)return;if(/^\d$/.test(a))prize(+a,false);else({book,draw,poster,letter,close:()=>m.close()})[a]()};
+
+// Mozart K.265, Thema, melody only. Breitkopf & Härtel, Leipzig, 1878.
+const tune='CCGGAAG-FFEEDDC-GGFFEED-GGFFEED-CCGGAAG-FFEEDDC-';
+const pitches={C:523.251,D:587.33,E:659.255,F:698.456,G:783.991,A:880};
+let ctx,track,enabled=false,chosen=false;
+function setMusic(on){
+  if(on){
+    const AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC){$('soundText').textContent='无声';return}
+    ctx=ctx||new AC();ctx.resume().catch(()=>setMusic(false));
+    if(!track){
+      const rate=ctx.sampleRate,beat=.420;
+      const buf=ctx.createBuffer(1,Math.round(rate*beat*tune.length),rate);
+      const ch=buf.getChannelData(0);
+      for(let j=0;j<tune.length;j++){
+        if(tune[j]==='-') continue;
+        const start=Math.round(j*rate*beat),len=Math.floor((tune[j+1]==='-'?.8:.57)*rate);
+        for(let k=0;k<len;k++){
+          const t=k/rate,a=2*Math.PI*pitches[tune[j]]*t;
+          const env=(1-Math.exp(-230*t))*Math.exp(-5.9*t)*Math.min(1,(len-k)/900);
+          ch[start+k]+=.105*env*(Math.sin(a)+.23*Math.sin(2*a)*Math.exp(-3*t)+.085*Math.sin(3*a)*Math.exp(-10*t));
+        }
+      }
+      track=ctx.createBufferSource();track.buffer=buf;track.loop=true;track.connect(ctx.destination);track.start();
+    }
+  }else if(ctx)ctx.suspend().catch(()=>{});
+  enabled=on;$('music').classList.toggle('playing',on);$('music').setAttribute('aria-pressed',String(on));$('soundText').textContent=on?'暂停':'音乐';
+}
+$('music').onclick=()=>{chosen=true;setMusic(!enabled)};
+document.addEventListener('click',e=>{if(!chosen&&!e.target.closest('#music')){chosen=true;setMusic(true)}},true);
+document.addEventListener('visibilitychange',()=>{if(enabled&&ctx){if(document.hidden)ctx.suspend();else ctx.resume().catch(()=>setMusic(false))}});
 </script></body></html>
